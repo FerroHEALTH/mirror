@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: Cadasto B.V.
+# SPDX-License-Identifier: BUSL-1.1
+# Dependabot (no specification governs this: our own design): the workflow
+# actions and the image sources.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    labels:
+      - "dependencies"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "ci"
+
+  # The image sources, pinned by digest (images/<name>/Dockerfile). A merged
+  # bump is copied by .github/workflows/mirror-images.yml. A major move of
+  # PostgreSQL changes the release a product tests against, so it is a
+  # deliberate change, never a bump. EHRbase waits no cooldown: FerroTASK's
+  # end-to-end lane runs its newest release, and the image only ever runs in a
+  # test.
+  - package-ecosystem: "docker"
+    directories:
+      - "/images/*"
+    labels:
+      - "dependencies"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+      exclude:
+        - "ehrbase/ehrbase"
+    ignore:
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "build"

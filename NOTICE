@@ -1,0 +1,12 @@
+FerroHEALTH mirror
+Copyright 2026 Cadasto B.V.
+
+Licensed under the Business Source License 1.1 (the "License"); see the LICENSE
+file for the terms. Use of this software in production is permitted for
+Non-Commercial Purposes under the Additional Use Grant in the License; any other
+production use requires a commercial license from the Licensor. Each version
+becomes available under the Apache License, Version 2.0 on its Change Date.
+
+The License covers this repository's own files: the image sources, the scripts
+and the workflow. The container images it copies are published by their own
+projects under their own terms, which a copy does not change.

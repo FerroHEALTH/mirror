@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: Cadasto B.V.
+# SPDX-License-Identifier: BUSL-1.1
+
+# Copies each images/<name>/Dockerfile source to ghcr.io/ferrohealth/mirror
+# with its digest kept, through scripts/images.sh, when a source changes on
+# main and on dispatch. A pull request checks the sources without pushing.
+# No specification governs this: our own design.
+name: Mirror images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - images/**
+      - scripts/**
+      - .github/workflows/mirror-images.yml
+  pull_request:
+    paths:
+      - images/**
+      - scripts/**
+      - .github/workflows/mirror-images.yml
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-images-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  mirror:
+    name: mirror
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # push the mirrors to ghcr.io outside a pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The scripts are shellcheck clean
+        run: shellcheck --severity=style scripts/images.sh scripts/lib/apt-install.sh
+      - name: The scripts prove their refusals
+        run: |
+          bash scripts/images.sh --self-test
+          bash scripts/lib/apt-install.sh --self-test
+      - name: Every source is a Docker Hub image pinned by tag and digest
+        run: bash scripts/images.sh list
+      - name: skopeo is on the runner
+        if: github.event_name != 'pull_request'
+        run: command -v skopeo >/dev/null || bash scripts/lib/apt-install.sh skopeo
+      - name: Copy every source to its mirror, digest kept
+        if: github.event_name != 'pull_request'
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | skopeo login ghcr.io --username "$GHCR_USER" --password-stdin
+          bash scripts/images.sh copy | tee -a "$GITHUB_STEP_SUMMARY"
+          skopeo logout ghcr.io
