@@ -24,6 +24,8 @@ Hub path, tag and digest:
 | `versity/versitygw:v1.12.0` | `ghcr.io/ferrohealth/mirror/versity/versitygw:v1.12.0` |
 | `rhysd/actionlint:1.7.12` | `ghcr.io/ferrohealth/mirror/rhysd/actionlint:1.7.12` |
 | `moby/buildkit:v0.35.2` | `ghcr.io/ferrohealth/mirror/moby/buildkit:v0.35.2` |
+| `hadolint/hadolint:v2.16.1` | `ghcr.io/ferrohealth/mirror/hadolint/hadolint:v2.16.1` |
+| `nginx:1.30.9-alpine` | `ghcr.io/ferrohealth/mirror/nginx:1.30.9-alpine` |
 
 `bash scripts/images.sh list` prints every source with its mirror reference.
 A product pulls a mirror by tag and digest, so the image it runs is the one
